@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EFOOTBALL LIG</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+text-align:center;
+}
+.header{
+padding:20px;
+font-size:22px;
+font-weight:bold;
+background:#00ffd5;
+color:black;
+}
+.container{
+max-width:600px;
+margin:auto;
+padding:15px;
+}
+.card{
+background:#111;
+padding:15px;
+margin:15px 0;
+border-radius:12px;
+border:1px solid #00ffd5;
+}
+input{
+width:50px;
+padding:5px;
+border-radius:6px;
+border:none;
+text-align:center;
+}
+button{
+padding:8px 14px;
+margin-top:10px;
+border:none;
+border-radius:6px;
+background:#00ffd5;
+cursor:pointer;
+font-weight:bold;
+}
+table{
+width:100%;
+margin-top:10px;
+border-collapse:collapse;
+}
+th,td{
+border:1px solid #00ffd5;
+padding:5px;
+font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">🏆 EFOOTBALL GERÇEK LİG</div>
+
+<div class="container">
+
+<div class="card">
+<h3>📅 Hafta: <span id="week"></span></h3>
+<div id="matches"></div>
+<button onclick="nextWeek()">Haftayı Bitir</button>
+</div>
+
+<div class="card">
+<h3>📊 PUAN DURUMU</h3>
+<table>
+<thead>
+<tr>
+<th>Takım</th><th>P</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+const fixture = [
+
+/* 1. DEVRE */
+[
+["ENES","BERAT"],
+["EGE","YİĞİT"],
+["ARDA","BAHRİ"]
+],
+[
+["ENES","EGE"],
+["BERAT","ARDA"],
+["YİĞİT","BAHRİ"]
+],
+[
+["ENES","YİĞİT"],
+["EGE","ARDA"],
+["BERAT","BAHRİ"]
+],
+[
+["ENES","ARDA"],
+["YİĞİT","BERAT"],
+["EGE","BAHRİ"]
+],
+[
+["ENES","BAHRİ"],
+["ARDA","YİĞİT"],
+["BERAT","EGE"]
+],
+
+/* 2. DEVRE (rövanş) */
+[
+["BERAT","ENES"],
+["YİĞİT","EGE"],
+["BAHRİ","ARDA"]
+],
+[
+["EGE","ENES"],
+["ARDA","BERAT"],
+["BAHRİ","YİĞİT"]
+],
+[
+["YİĞİT","ENES"],
+["ARDA","EGE"],
+["BAHRİ","BERAT"]
+],
+[
+["ARDA","ENES"],
+["BERAT","YİĞİT"],
+["BAHRİ","EGE"]
+],
+[
+["BAHRİ","ENES"],
+["YİĞİT","ARDA"],
+["EGE","BERAT"]
+]
+
+];
+
+const teams = ["ENES","BERAT","EGE","YİĞİT","ARDA","BAHRİ"];
+
+let standings={};
+teams.forEach(t=>{
+standings[t]={p:0,o:0,g:0,b:0,m:0,av:0};
+});
+
+let currentWeek=0;
+
+function showWeek(){
+document.getElementById("week").innerText=currentWeek+1;
+let div=document.getElementById("matches");
+div.innerHTML="";
+fixture[currentWeek].forEach((m,i)=>{
+div.innerHTML+=`
+<p>${m[0]} 
+<input id="s${i}a" type="number" min="0"> - 
+<input id="s${i}b" type="number" min="0"> 
+${m[1]}</p>`;
+});
+}
+
+function nextWeek(){
+
+fixture[currentWeek].forEach((m,i)=>{
+let a=parseInt(document.getElementById(`s${i}a`).value);
+let b=parseInt(document.getElementById(`s${i}b`).value);
+if(isNaN(a)||isNaN(b)) return;
+
+let t1=m[0], t2=m[1];
+
+standings[t1].o++;
+standings[t2].o++;
+
+standings[t1].av+=a-b;
+standings[t2].av+=b-a;
+
+if(a>b){
+standings[t1].p+=3;
+standings[t1].g++;
+standings[t2].m++;
+}
+else if(b>a){
+standings[t2].p+=3;
+standings[t2].g++;
+standings[t1].m++;
+}
+else{
+standings[t1].p++;
+standings[t2].p++;
+standings[t1].b++;
+standings[t2].b++;
+}
+});
+
+currentWeek++;
+
+if(currentWeek>=fixture.length){
+alert("🏆 LİG BİTTİ!");
+currentWeek=fixture.length-1;
+}
+
+updateTable();
+showWeek();
+}
+
+function updateTable(){
+let sorted=Object.keys(standings).sort((a,b)=>{
+if(standings[b].p===standings[a].p)
+return standings[b].av-standings[a].av;
+return standings[b].p-standings[a].p;
+});
+
+let html="";
+sorted.forEach(t=>{
+let s=standings[t];
+html+=`<tr>
+<td>${t}</td>
+<td>${s.p}</td>
+<td>${s.o}</td>
+<td>${s.g}</td>
+<td>${s.b}</td>
+<td>${s.m}</td>
+<td>${s.av}</td>
+</tr>`;
+});
+document.getElementById("table").innerHTML=html;
+}
+
+showWeek();
+updateTable();
+
+</script>
+
+</body>
+</html>
